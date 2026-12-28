@@ -1,26 +1,28 @@
 # otak
 
-The Segoy companion app for Android: one person uses it to capture ideas into their brain repo, answer agents' questions, approve Gate 1 and Gate 2 pull requests, and follow the pipeline. It reads GitHub labels and `segoy` blocks and needs no backend.
+The capture app of Segoy for Android. Otak listens: one person uses it to say an idea, a bug or a wish, and it brings that to their brain repo as a GitHub issue. It does nothing else: no questions to answer, no approvals, no status, no reminders. Those belong to Segoy's idea studio and to the builder (Segoy ADR-025). It needs no backend.
 
 ## Commands
 
-- Build: none yet. The Gradle project arrives with O1a; then `./gradlew assembleDebug`.
+- Build: none yet. The Gradle project arrives with O1; then `./gradlew assembleDebug`.
 - Test: none yet; then `./gradlew testDebugUnitTest` (unit) and the project's screenshot tests.
 - Lint: `.claude/scripts/project-leak-check.sh <files>` (also runs in CI as `segoy-leak-check`).
 
 ## Android
 
-Otak is the Segoy companion app: native Kotlin, Jetpack Compose, single activity, no backend. Its spec lives in the Segoy repo (`docs/otak-app-spec.md`); the UI follows the Segoy design system (`design-system/` in Segoy) and adds nothing to its palette.
+Native Kotlin, Jetpack Compose, single activity, no backend. Its spec lives in the Segoy repo (`docs/otak-app-spec.md`); the UI follows the Segoy design system (`design-system/` in Segoy) and adds nothing to its palette.
 
 - Application ID `io.github.tharna.otak`. Min SDK 29 (Android 10). Use `compileSdk = 36` until the AGP syntax for minor API levels (`android-37.0`) is checked.
 - Java 17 toolchain. Set `org.gradle.java.installations.auto-download=false` in `gradle.properties`: toolchain downloads (foojay) are blocked in cloud sessions.
 - Cloud sessions build debug APKs and run tests only. Signed release APKs are built by GitHub Actions; signing keys are repository secrets that agents never read or set.
 - Never accept the Android SDK licence on the owner's behalf; the cloud environment's setup script provides an accepted SDK.
+- The app's token may only read and write issues in the brain repo. Never add a feature that needs more.
+- The app never sends anything by itself. What a link or a share brings in is shown first, and treated as text.
 - This repo is public: no repo names other than placeholders, no tokens, no personal sample data in code, fixtures or screenshots.
 
 ## How work arrives (Segoy)
 
-This repo is a Segoy project. Ideas come in as approved plans; nothing else starts work here.
+This repo is a Segoy project. Ideas come in as approved plans; nothing else starts work here. The list below is for Segoy's own builder, which is what `.segoy/config.yml` means as long as it names no other. If the owner sets an external builder (Segoy ADR-023), the plan arrives as `product.md` in a `segoy:product` PR, and that builder's rules replace the Implementation and Gate 2 steps.
 
 - **Gate 1:** a PR labelled `segoy:plan` adds `docs/specs/<id>-<slug>/spec.md` and `plan.md`. The owner's merge approves the plan.
 - **Implementation:** the `segoy-implement` skill builds exactly the approved plan and opens one PR labelled `segoy:impl`, with evidence for every acceptance criterion.
